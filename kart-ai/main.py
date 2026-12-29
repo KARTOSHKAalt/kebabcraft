@@ -21,7 +21,7 @@ CODE_SUFFIXES = {".py", ".java", ".js", ".jsx", ".ts", ".tsx", ".html", ".css", 
 SKIP_DIRS = {".git", ".idea", ".vscode", "__pycache__", "node_modules", "build", "dist", ".gradle", ".venv", "venv", "target", "bin", "obj"}
 MAX_PROJECT_FILES = 120
 MAX_FILE_CHARS = 10000
-MAX_CONTEXT_CHARS = 85000
+MAX_CONTEXT_CHARS = 45000
 
 
 def app_data_dir() -> Path:
@@ -282,7 +282,7 @@ class KartAI(ctk.CTk):
             messages.extend(self.messages[-16:])
             payload = json.dumps({
                 "model": model, "messages": messages, "stream": False,
-                "options": {"temperature": 0.25, "num_ctx": 8192}
+                "options": {"temperature": 0.25, "num_ctx": 16384}
             }).encode("utf-8")
             request = urllib.request.Request(
                 url + "/api/chat", data=payload,
