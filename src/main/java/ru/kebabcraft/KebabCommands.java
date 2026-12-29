@@ -83,7 +83,7 @@ public final class KebabCommands {
     }
 
     private static int daily(ServerPlayer player) {
-        long currentDay = player.serverLevel().getDayTime() / 24000L;
+        long currentDay = player.level().getDayTime() / 24000L;
         long lastClaimed = player.getData(KebabData.LAST_DAILY);
         if (lastClaimed == currentDay) {
             player.sendSystemMessage(Component.literal("§cТы уже забирал ежедневную награду сегодня. Приходи после следующего игрового дня!"));
