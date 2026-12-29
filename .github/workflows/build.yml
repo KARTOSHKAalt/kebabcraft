@@ -3,8 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: kebabcraft-build-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,12 +24,32 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.4'
+      - name: Restore built-in item textures
+        shell: bash
+        run: |
+          mkdir -p src/main/resources/assets/kebabcraft/textures/item
+          for name in classic_kebab falafel_wrap kebab_coin royal_kebab spicy_kebab; do
+            base64 --decode "build-textures/${name}.png.b64" > "src/main/resources/assets/kebabcraft/textures/item/${name}.png"
+          done
       - name: Build mod
         run: gradle clean build --no-daemon
-      - name: Upload mod JAR
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: KebabCraft-jar
-          path: build/libs/kebabcraft-*.jar
+          path: build/libs/kebabcraft-0.1.0.jar
           if-no-files-found: error
           retention-days: 30
+      - name: Publish direct JAR download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          name: KebabCraft 0.1.0 (Minecraft 1.21.11)
+          body: |
+            KebabCraft for Minecraft Java 1.21.11 + NeoForge 21.11.48.
+            Download the standalone .jar asset and place it in your mods folder.
+          files: build/libs/kebabcraft-0.1.0.jar
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
